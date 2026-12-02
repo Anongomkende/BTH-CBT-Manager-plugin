@@ -29,7 +29,7 @@ if (! defined('ABSPATH')) {
  * or override the whole URL with bth_cbt_page_url_{name}.
  *
  * @param string $name One of: home, login, signup, subscribe, account,
- *                     exam, dashboard.
+ *                     exam, study, dashboard.
  *
  * @return string
  */
@@ -45,6 +45,7 @@ function bth_cbt_get_page_url($name)
             'subscribe' => 'subscribe',
             'account'   => 'my-subscription',
             'exam'      => 'examinations',
+            'study'     => 'study',
             'dashboard' => '',
         )
     );
@@ -374,20 +375,20 @@ add_shortcode(
  *
  * @return void
  */
-function bth_cbt_print_visibility_styles() {
+function bth_cbt_print_visibility_styles()
+{
 
     static $printed = false;
 
-    if ( $printed ) {
+    if ($printed) {
         return;
     }
 
     $printed = true;
 
-    ?>
+?>
 
     <style>
-
         body.logged-in .bth-cbt-guest-only,
         body.logged-in .bth-cbt-hide-when-logged-in {
             display: none !important;
@@ -397,14 +398,13 @@ function bth_cbt_print_visibility_styles() {
         body:not(.logged-in) .bth-cbt-hide-when-logged-out {
             display: none !important;
         }
-
     </style>
 
-    <?php
+<?php
 
 }
 
-add_action( 'wp_head', 'bth_cbt_print_visibility_styles' );
+add_action('wp_head', 'bth_cbt_print_visibility_styles');
 
 
 /**
@@ -417,13 +417,13 @@ add_action( 'wp_head', 'bth_cbt_print_visibility_styles' );
  *
  * @return string
  */
-function bth_cbt_guest_only_shortcode( $atts, $content = '' ) {
+function bth_cbt_guest_only_shortcode($atts, $content = '')
+{
 
-    return is_user_logged_in() ? '' : do_shortcode( $content );
-
+    return is_user_logged_in() ? '' : do_shortcode($content);
 }
 
-add_shortcode( 'bth_cbt_guest_only', 'bth_cbt_guest_only_shortcode' );
+add_shortcode('bth_cbt_guest_only', 'bth_cbt_guest_only_shortcode');
 
 
 /**
@@ -436,13 +436,13 @@ add_shortcode( 'bth_cbt_guest_only', 'bth_cbt_guest_only_shortcode' );
  *
  * @return string
  */
-function bth_cbt_member_only_shortcode( $atts, $content = '' ) {
+function bth_cbt_member_only_shortcode($atts, $content = '')
+{
 
-    return is_user_logged_in() ? do_shortcode( $content ) : '';
-
+    return is_user_logged_in() ? do_shortcode($content) : '';
 }
 
-add_shortcode( 'bth_cbt_member_only', 'bth_cbt_member_only_shortcode' );
+add_shortcode('bth_cbt_member_only', 'bth_cbt_member_only_shortcode');
 
 
 /**
@@ -515,13 +515,14 @@ function bth_cbt_print_member_nav_styles()
  *
  * [bth_cbt_member_nav]
  *
- * Renders a focused member menu (Home, Exams, My Account, Log Out and,
- * when the student has no active access, Subscribe). Returns nothing
- * for logged-out visitors, so it can sit in the header safely.
+ * Renders a focused member menu (Home, Study Past Questions, Exams,
+ * My Account, Log Out and, when the student has no active access,
+ * Subscribe). Returns nothing for logged-out visitors, so it can sit
+ * in the header safely.
  *
  * Attributes (set to "0" to hide an item):
  *
- *   [bth_cbt_member_nav home="1" exam="1" account="1"
+ *   [bth_cbt_member_nav home="1" study="1" exam="1" account="1"
  *                       subscribe="1" logout="1"]
  *
  * @param array $atts Shortcode attributes.
@@ -538,6 +539,7 @@ function bth_cbt_member_nav_shortcode($atts)
     $atts = shortcode_atts(
         array(
             'home'      => '1',
+            'study'     => '1',
             'exam'      => '1',
             'account'   => '1',
             'subscribe' => '1',
@@ -569,6 +571,15 @@ function bth_cbt_member_nav_shortcode($atts)
             <a class="bth-cbt-navlink"
                 href="<?php echo esc_url(bth_cbt_get_page_url('home')); ?>">
                 <?php esc_html_e('Home', 'bth-cbt-manager'); ?>
+            </a>
+
+        <?php endif; ?>
+
+        <?php if ('1' === $atts['study']) : ?>
+
+            <a class="bth-cbt-navlink"
+                href="<?php echo esc_url(bth_cbt_get_page_url('study')); ?>">
+                <?php esc_html_e('Study Past Questions', 'bth-cbt-manager'); ?>
             </a>
 
         <?php endif; ?>

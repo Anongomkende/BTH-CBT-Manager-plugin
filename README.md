@@ -29,30 +29,31 @@ git clone https://github.com/Anongomkende/BTH-CBT-Manager-plugin.git bth-cbt-man
 
 ### Student experience
 
-| Shortcode | Purpose |
-| --- | --- |
-| `[bth_cbt_examination]` | Renders the exam interface (question flow, timer, save-answer). |
-| `[bth_cbt_subscription_plans]` | Lists subscription plans and starts Paystack checkout. |
-| `[bth_cbt_subscription_status]` | Shows the student's subscription details (plan, status, expiry). |
-| `[bth_cbt_subscription_required]` | Access-wall notice shown to users without an active subscription. |
+| Shortcode                         | Purpose                                                                                                                                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[bth_cbt_examination]`           | Renders the exam interface (question flow, timer, save-answer).                                                                                                                                                 |
+| `[bth_cbt_study]`                 | "Study Past Questions" launcher. Filters by subject, exam type, year, question type, and topic, then starts a practice session. Free users are limited to the most recent years; subscribers unlock every year. |
+| `[bth_cbt_subscription_plans]`    | Lists subscription plans and starts Paystack checkout.                                                                                                                                                          |
+| `[bth_cbt_subscription_status]`   | Shows the student's subscription details (plan, status, expiry).                                                                                                                                                |
+| `[bth_cbt_subscription_required]` | Access-wall notice shown to users without an active subscription.                                                                                                                                               |
 
 ### Authentication
 
-| Shortcode | Purpose |
-| --- | --- |
-| `[bth_cbt_login]` | Front-end login form. Supports `redirect`, `title`, and `button` attributes. |
+| Shortcode          | Purpose                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `[bth_cbt_login]`  | Front-end login form. Supports `redirect`, `title`, and `button` attributes.       |
 | `[bth_cbt_signup]` | Front-end registration form. Creates a `subscriber` account and signs the user in. |
 
 ### Header / navigation
 
 These are designed for the site header and adapt to the viewer's login state.
 
-| Shortcode | Purpose |
-| --- | --- |
-| `[bth_cbt_account_bar]` | Logged out: **Login** + **Sign Up**. Logged in: subscription badge, account link, **Log Out**. |
-| `[bth_cbt_member_nav]` | Member-only menu (**Home · Examinations · My Account · Log Out**). Renders nothing for guests. |
-| `[bth_cbt_guest_only] ... [/bth_cbt_guest_only]` | Wraps content shown only to logged-out visitors. |
-| `[bth_cbt_member_only] ... [/bth_cbt_member_only]` | Wraps content shown only to logged-in users. |
+| Shortcode                                          | Purpose                                                                                                               |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `[bth_cbt_account_bar]`                            | Logged out: **Login** + **Sign Up**. Logged in: subscription badge, account link, **Log Out**.                        |
+| `[bth_cbt_member_nav]`                             | Member-only menu (**Home · Study Past Questions · Examinations · My Account · Log Out**). Renders nothing for guests. |
+| `[bth_cbt_guest_only] ... [/bth_cbt_guest_only]`   | Wraps content shown only to logged-out visitors.                                                                      |
+| `[bth_cbt_member_only] ... [/bth_cbt_member_only]` | Wraps content shown only to logged-in users.                                                                          |
 
 CSS helper classes are also available for page builders (Elementor, block editor):
 
@@ -63,13 +64,14 @@ CSS helper classes are also available for page builders (Elementor, block editor
 
 Create pages with the following slugs. The shortcodes and header links use these by default.
 
-| Page | Slug | Shortcode |
-| --- | --- | --- |
-| Login | `login` | `[bth_cbt_login]` |
-| Sign Up | `sign-up` | `[bth_cbt_signup]` |
-| Subscribe | `subscribe` | `[bth_cbt_subscription_plans]` |
-| My Subscription | `my-subscription` | `[bth_cbt_subscription_status]` |
-| Examinations | `examinations` | `[bth_cbt_examination]` |
+| Page                 | Slug              | Shortcode                       |
+| -------------------- | ----------------- | ------------------------------- |
+| Login                | `login`           | `[bth_cbt_login]`               |
+| Sign Up              | `sign-up`         | `[bth_cbt_signup]`              |
+| Subscribe            | `subscribe`       | `[bth_cbt_subscription_plans]`  |
+| My Subscription      | `my-subscription` | `[bth_cbt_subscription_status]` |
+| Study Past Questions | `study`           | `[bth_cbt_study]`               |
+| Examinations         | `examinations`    | `[bth_cbt_examination]`         |
 
 To use different slugs without editing code, add a filter in your theme or a snippet:
 
@@ -81,12 +83,13 @@ add_filter( 'bth_cbt_page_slugs', function ( $slugs ) {
 } );
 ```
 
-Available slug keys: `home`, `login`, `signup`, `subscribe`, `account`, `exam`, `dashboard`.
+Available slug keys: `home`, `login`, `signup`, `subscribe`, `account`, `exam`, `study`, `dashboard`.
 
 ## Access control
 
 - Users with the `manage_options` capability (administrators) always have access.
 - Students require an **active** subscription row with a `grace_expiry_date` in the future.
+- **Study Past Questions** is freemium: users without an active subscription are limited to the 2 most recent exam years (tunable via the `bth_cbt_free_year_limit` filter); subscribers unlock all years. The limit is enforced server-side.
 - Access is keyed to the WordPress user ID in the custom `{prefix}bth_cbt_subscriptions` table.
 - Non-administrators are redirected away from wp-admin to the front end; AJAX, REST, cron, and `admin-post.php` endpoints (used by the exam and Paystack flows) are excluded so they keep working.
 
@@ -127,6 +130,7 @@ bth-cbt-manager/
 │   ├── subscription-access.php
 │   ├── student-auth.php
 │   ├── student-account-bar.php
+│   ├── student-study.php
 │   └── student-examination.php
 └── .gitignore
 ```
