@@ -1,6 +1,6 @@
 <?php
 
-if ( ! defined( 'ABSPATH' ) ) {
+if (! defined('ABSPATH')) {
     exit;
 }
 
@@ -8,7 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register Question post type.
  */
-function bth_cbt_register_questions() {
+function bth_cbt_register_questions()
+{
 
     register_post_type(
         'bth_question',
@@ -29,22 +30,22 @@ function bth_cbt_register_questions() {
             'show_in_menu' => true,
             'show_in_rest' => true,
             'menu_icon'    => 'dashicons-editor-help',
-            'supports'     => array( 'editor' ),
+            'supports'     => array('editor'),
         )
     );
-
 }
 
-add_action( 'init', 'bth_cbt_register_questions' );
+add_action('init', 'bth_cbt_register_questions');
 
 
 /**
  * Generate an internal post title from the question text.
  */
-function bth_cbt_generate_question_title( $data, $postarr ) {
+function bth_cbt_generate_question_title($data, $postarr)
+{
 
     if (
-        isset( $data['post_type'] ) &&
+        isset($data['post_type']) &&
         'bth_question' === $data['post_type']
     ) {
 
@@ -60,24 +61,20 @@ function bth_cbt_generate_question_title( $data, $postarr ) {
             )
         );
 
-        if ( ! empty( $question_text ) ) {
+        if (! empty($question_text)) {
 
             $data['post_title'] = wp_trim_words(
                 $question_text,
                 12,
                 '...'
             );
-
         } else {
 
             $data['post_title'] = 'Question';
-
         }
-
     }
 
     return $data;
-
 }
 
 add_filter(
@@ -91,7 +88,8 @@ add_filter(
 /**
  * Add question details meta box.
  */
-function bth_cbt_add_question_meta_box() {
+function bth_cbt_add_question_meta_box()
+{
 
     add_meta_box(
         'bth_cbt_question_details',
@@ -101,7 +99,6 @@ function bth_cbt_add_question_meta_box() {
         'normal',
         'high'
     );
-
 }
 
 add_action(
@@ -113,7 +110,8 @@ add_action(
 /**
  * Display question details.
  */
-function bth_cbt_question_details_callback( $post ) {
+function bth_cbt_question_details_callback($post)
+{
 
     wp_nonce_field(
         'bth_cbt_save_question',
@@ -174,6 +172,16 @@ function bth_cbt_question_details_callback( $post ) {
         true
     );
 
+    $question_type = get_post_meta(
+        $post->ID,
+        '_bth_cbt_question_type',
+        true
+    );
+
+    if (empty($question_type)) {
+        $question_type = 'objective';
+    }
+
     $explanation = get_post_meta(
         $post->ID,
         '_bth_cbt_explanation',
@@ -200,7 +208,7 @@ function bth_cbt_question_details_callback( $post ) {
         )
     );
 
-    ?>
+?>
 
     <p>
         <label for="bth_cbt_exam"><strong>Source Examination (Optional)</strong></label>
@@ -208,9 +216,9 @@ function bth_cbt_question_details_callback( $post ) {
 
     <select name="bth_cbt_exam" id="bth_cbt_exam" style="width:100%;max-width:500px;">
         <option value="">General Practice / Not Exam-Specific</option>
-        <?php foreach ( $examinations as $examination ) : ?>
-            <option value="<?php echo esc_attr( $examination->ID ); ?>" <?php selected( $exam_id, $examination->ID ); ?>>
-                <?php echo esc_html( $examination->post_title ); ?>
+        <?php foreach ($examinations as $examination) : ?>
+            <option value="<?php echo esc_attr($examination->ID); ?>" <?php selected($exam_id, $examination->ID); ?>>
+                <?php echo esc_html($examination->post_title); ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -226,9 +234,9 @@ function bth_cbt_question_details_callback( $post ) {
 
     <select name="bth_cbt_subject" id="bth_cbt_subject" required style="width:100%;max-width:500px;">
         <option value="">Select Subject</option>
-        <?php foreach ( $subjects as $subject ) : ?>
-            <option value="<?php echo esc_attr( $subject->ID ); ?>" <?php selected( $subject_id, $subject->ID ); ?>>
-                <?php echo esc_html( $subject->post_title ); ?>
+        <?php foreach ($subjects as $subject) : ?>
+            <option value="<?php echo esc_attr($subject->ID); ?>" <?php selected($subject_id, $subject->ID); ?>>
+                <?php echo esc_html($subject->post_title); ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -248,10 +256,9 @@ function bth_cbt_question_details_callback( $post ) {
             type="text"
             name="bth_cbt_option_a"
             id="bth_cbt_option_a"
-            value="<?php echo esc_attr( $option_a ); ?>"
+            value="<?php echo esc_attr($option_a); ?>"
             required
-            style="width:100%;"
-        >
+            style="width:100%;">
     </p>
 
     <p>
@@ -261,10 +268,9 @@ function bth_cbt_question_details_callback( $post ) {
             type="text"
             name="bth_cbt_option_b"
             id="bth_cbt_option_b"
-            value="<?php echo esc_attr( $option_b ); ?>"
+            value="<?php echo esc_attr($option_b); ?>"
             required
-            style="width:100%;"
-        >
+            style="width:100%;">
     </p>
 
     <p>
@@ -274,10 +280,9 @@ function bth_cbt_question_details_callback( $post ) {
             type="text"
             name="bth_cbt_option_c"
             id="bth_cbt_option_c"
-            value="<?php echo esc_attr( $option_c ); ?>"
+            value="<?php echo esc_attr($option_c); ?>"
             required
-            style="width:100%;"
-        >
+            style="width:100%;">
     </p>
 
     <p>
@@ -287,10 +292,9 @@ function bth_cbt_question_details_callback( $post ) {
             type="text"
             name="bth_cbt_option_d"
             id="bth_cbt_option_d"
-            value="<?php echo esc_attr( $option_d ); ?>"
+            value="<?php echo esc_attr($option_d); ?>"
             required
-            style="width:100%;"
-        >
+            style="width:100%;">
     </p>
 
     <p>
@@ -300,9 +304,8 @@ function bth_cbt_question_details_callback( $post ) {
             type="text"
             name="bth_cbt_option_e"
             id="bth_cbt_option_e"
-            value="<?php echo esc_attr( $option_e ); ?>"
-            style="width:100%;"
-        >
+            value="<?php echo esc_attr($option_e); ?>"
+            style="width:100%;">
     </p>
 
     <hr>
@@ -311,19 +314,18 @@ function bth_cbt_question_details_callback( $post ) {
         <strong>Correct Answer *</strong>
     </p>
 
-    <?php foreach ( array( 'A', 'B', 'C', 'D', 'E' ) as $answer ) : ?>
+    <?php foreach (array('A', 'B', 'C', 'D', 'E') as $answer) : ?>
 
         <label style="margin-right:20px;">
 
             <input
                 type="radio"
                 name="bth_cbt_correct_answer"
-                value="<?php echo esc_attr( $answer ); ?>"
-                <?php checked( $correct_answer, $answer ); ?>
-                required
-            >
+                value="<?php echo esc_attr($answer); ?>"
+                <?php checked($correct_answer, $answer); ?>
+                required>
 
-            <?php echo esc_html( $answer ); ?>
+            <?php echo esc_html($answer); ?>
 
         </label>
 
@@ -341,14 +343,32 @@ function bth_cbt_question_details_callback( $post ) {
         type="number"
         name="bth_cbt_year"
         id="bth_cbt_year"
-        value="<?php echo esc_attr( $year ); ?>"
+        value="<?php echo esc_attr($year); ?>"
         min="1900"
-        max="2100"
-    >
+        max="2100">
 
     <p>
         <em>Optional. Leave blank if the examination year is unknown.</em>
     </p>
+
+    <hr>
+
+    <p>
+        <label for="bth_cbt_question_type">
+            <strong>Question Type</strong>
+        </label>
+    </p>
+
+    <select
+        name="bth_cbt_question_type"
+        id="bth_cbt_question_type"
+        style="width:100%;">
+        <?php foreach (array('objective' => 'Objective', 'theory' => 'Theory', 'practical' => 'Practical') as $value => $label) : ?>
+            <option value="<?php echo esc_attr($value); ?>" <?php selected($question_type, $value); ?>>
+                <?php echo esc_html($label); ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
 
     <hr>
 
@@ -362,14 +382,13 @@ function bth_cbt_question_details_callback( $post ) {
         name="bth_cbt_explanation"
         id="bth_cbt_explanation"
         rows="5"
-        style="width:100%;"
-    ><?php echo esc_textarea( $explanation ); ?></textarea>
+        style="width:100%;"><?php echo esc_textarea($explanation); ?></textarea>
 
     <p>
         <em>Optional. Explanations are useful for practice and revision modes.</em>
     </p>
 
-    <?php
+<?php
 
 }
 
@@ -377,13 +396,14 @@ function bth_cbt_question_details_callback( $post ) {
 /**
  * Save question details.
  */
-function bth_cbt_save_question_details( $post_id ) {
+function bth_cbt_save_question_details($post_id)
+{
 
     if (
-        ! isset( $_POST['bth_cbt_question_nonce'] ) ||
+        ! isset($_POST['bth_cbt_question_nonce']) ||
         ! wp_verify_nonce(
             sanitize_text_field(
-                wp_unslash( $_POST['bth_cbt_question_nonce'] )
+                wp_unslash($_POST['bth_cbt_question_nonce'])
             ),
             'bth_cbt_save_question'
         )
@@ -391,45 +411,45 @@ function bth_cbt_save_question_details( $post_id ) {
         return;
     }
 
-    if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
         return;
     }
 
-    if ( 'bth_question' !== get_post_type( $post_id ) ) {
+    if ('bth_question' !== get_post_type($post_id)) {
         return;
     }
 
-    if ( ! current_user_can( 'edit_post', $post_id ) ) {
+    if (! current_user_can('edit_post', $post_id)) {
         return;
     }
 
-    if ( ! isset( $_POST['bth_cbt_subject'] ) ) {
+    if (! isset($_POST['bth_cbt_subject'])) {
         return;
     }
 
-    $exam_id = isset( $_POST['bth_cbt_exam'] )
-        ? absint( wp_unslash( $_POST['bth_cbt_exam'] ) )
+    $exam_id = isset($_POST['bth_cbt_exam'])
+        ? absint(wp_unslash($_POST['bth_cbt_exam']))
         : 0;
 
-    $subject_id = absint( wp_unslash( $_POST['bth_cbt_subject'] ) );
+    $subject_id = absint(wp_unslash($_POST['bth_cbt_subject']));
 
-    $subject = get_post( $subject_id );
+    $subject = get_post($subject_id);
 
-    if ( ! $subject || 'bth_subject' !== $subject->post_type || 'publish' !== $subject->post_status ) {
+    if (! $subject || 'bth_subject' !== $subject->post_type || 'publish' !== $subject->post_status) {
         return;
     }
 
-    if ( $exam_id ) {
-        $exam = get_post( $exam_id );
-        if ( ! $exam || 'bth_examination' !== $exam->post_type || 'publish' !== $exam->post_status ) {
+    if ($exam_id) {
+        $exam = get_post($exam_id);
+        if (! $exam || 'bth_examination' !== $exam->post_type || 'publish' !== $exam->post_status) {
             $exam_id = 0;
         }
     }
 
-    if ( $exam_id ) {
-        update_post_meta( $post_id, '_bth_cbt_exam', $exam_id );
+    if ($exam_id) {
+        update_post_meta($post_id, '_bth_cbt_exam', $exam_id);
     } else {
-        delete_post_meta( $post_id, '_bth_cbt_exam' );
+        delete_post_meta($post_id, '_bth_cbt_exam');
     }
 
     update_post_meta(
@@ -446,14 +466,14 @@ function bth_cbt_save_question_details( $post_id ) {
         'bth_cbt_option_e' => '_bth_cbt_option_e',
     );
 
-    foreach ( $fields as $field => $meta_key ) {
+    foreach ($fields as $field => $meta_key) {
 
-        if ( ! isset( $_POST[ $field ] ) ) {
+        if (! isset($_POST[$field])) {
             continue;
         }
 
         $value = sanitize_text_field(
-            wp_unslash( $_POST[ $field ] )
+            wp_unslash($_POST[$field])
         );
 
         update_post_meta(
@@ -461,23 +481,21 @@ function bth_cbt_save_question_details( $post_id ) {
             $meta_key,
             $value
         );
-
     }
 
-    if ( isset( $_POST['bth_cbt_year'] ) ) {
+    if (isset($_POST['bth_cbt_year'])) {
 
         $year = absint(
-            wp_unslash( $_POST['bth_cbt_year'] )
+            wp_unslash($_POST['bth_cbt_year'])
         );
 
-        if ( $year >= 1900 && $year <= 2100 ) {
+        if ($year >= 1900 && $year <= 2100) {
 
             update_post_meta(
                 $post_id,
                 '_bth_cbt_year',
                 $year
             );
-
         } else {
 
             update_post_meta(
@@ -485,15 +503,29 @@ function bth_cbt_save_question_details( $post_id ) {
                 '_bth_cbt_year',
                 ''
             );
-
         }
-
     }
 
-    if ( isset( $_POST['bth_cbt_explanation'] ) ) {
+    if (isset($_POST['bth_cbt_question_type'])) {
+
+        $question_type = sanitize_text_field(
+            wp_unslash($_POST['bth_cbt_question_type'])
+        );
+
+        if (in_array($question_type, array('objective', 'theory', 'practical'), true)) {
+
+            update_post_meta(
+                $post_id,
+                '_bth_cbt_question_type',
+                $question_type
+            );
+        }
+    }
+
+    if (isset($_POST['bth_cbt_explanation'])) {
 
         $explanation = sanitize_textarea_field(
-            wp_unslash( $_POST['bth_cbt_explanation'] )
+            wp_unslash($_POST['bth_cbt_explanation'])
         );
 
         update_post_meta(
@@ -501,27 +533,23 @@ function bth_cbt_save_question_details( $post_id ) {
             '_bth_cbt_explanation',
             $explanation
         );
-
     }
 
-    if ( isset( $_POST['bth_cbt_correct_answer'] ) ) {
+    if (isset($_POST['bth_cbt_correct_answer'])) {
 
         $answer = sanitize_text_field(
-            wp_unslash( $_POST['bth_cbt_correct_answer'] )
+            wp_unslash($_POST['bth_cbt_correct_answer'])
         );
 
-        if ( in_array( $answer, array( 'A', 'B', 'C', 'D', 'E' ), true ) ) {
+        if (in_array($answer, array('A', 'B', 'C', 'D', 'E'), true)) {
 
             update_post_meta(
                 $post_id,
                 '_bth_cbt_correct_answer',
                 $answer
             );
-
         }
-
     }
-
 }
 
 add_action(
@@ -533,7 +561,8 @@ add_action(
 /**
  * Add Question Review Status meta box.
  */
-function bth_cbt_add_review_status_meta_box() {
+function bth_cbt_add_review_status_meta_box()
+{
 
     add_meta_box(
         'bth_cbt_review_status',
@@ -543,7 +572,6 @@ function bth_cbt_add_review_status_meta_box() {
         'side',
         'high'
     );
-
 }
 
 add_action(
@@ -555,7 +583,8 @@ add_action(
 /**
  * Display Question Review Status.
  */
-function bth_cbt_review_status_callback( $post ) {
+function bth_cbt_review_status_callback($post)
+{
 
     wp_nonce_field(
         'bth_cbt_save_review_status',
@@ -568,11 +597,11 @@ function bth_cbt_review_status_callback( $post ) {
         true
     );
 
-    if ( empty( $status ) ) {
+    if (empty($status)) {
         $status = 'pending';
     }
 
-    ?>
+?>
 
     <p>
         <label for="bth_cbt_review_status">
@@ -583,27 +612,23 @@ function bth_cbt_review_status_callback( $post ) {
     <select
         name="bth_cbt_review_status"
         id="bth_cbt_review_status"
-        style="width:100%;"
-    >
+        style="width:100%;">
 
         <option
             value="pending"
-            <?php selected( $status, 'pending' ); ?>
-        >
+            <?php selected($status, 'pending'); ?>>
             Pending Review
         </option>
 
         <option
             value="approved"
-            <?php selected( $status, 'approved' ); ?>
-        >
+            <?php selected($status, 'approved'); ?>>
             Approved
         </option>
 
         <option
             value="correction"
-            <?php selected( $status, 'correction' ); ?>
-        >
+            <?php selected($status, 'correction'); ?>>
             Needs Correction
         </option>
 
@@ -613,7 +638,7 @@ function bth_cbt_review_status_callback( $post ) {
         Only approved questions will be available for student practice.
     </p>
 
-    <?php
+<?php
 
 }
 
@@ -621,13 +646,14 @@ function bth_cbt_review_status_callback( $post ) {
 /**
  * Save Question Review Status.
  */
-function bth_cbt_save_review_status( $post_id ) {
+function bth_cbt_save_review_status($post_id)
+{
 
     if (
-        ! isset( $_POST['bth_cbt_review_status_nonce'] ) ||
+        ! isset($_POST['bth_cbt_review_status_nonce']) ||
         ! wp_verify_nonce(
             sanitize_text_field(
-                wp_unslash( $_POST['bth_cbt_review_status_nonce'] )
+                wp_unslash($_POST['bth_cbt_review_status_nonce'])
             ),
             'bth_cbt_save_review_status'
         )
@@ -636,23 +662,23 @@ function bth_cbt_save_review_status( $post_id ) {
     }
 
     if (
-        defined( 'DOING_AUTOSAVE' ) &&
+        defined('DOING_AUTOSAVE') &&
         DOING_AUTOSAVE
     ) {
         return;
     }
 
-    if ( 'bth_question' !== get_post_type( $post_id ) ) {
+    if ('bth_question' !== get_post_type($post_id)) {
         return;
     }
 
-    if ( ! current_user_can( 'edit_post', $post_id ) ) {
+    if (! current_user_can('edit_post', $post_id)) {
         return;
     }
 
-    $status = isset( $_POST['bth_cbt_review_status'] )
+    $status = isset($_POST['bth_cbt_review_status'])
         ? sanitize_text_field(
-            wp_unslash( $_POST['bth_cbt_review_status'] )
+            wp_unslash($_POST['bth_cbt_review_status'])
         )
         : 'pending';
 
@@ -662,7 +688,7 @@ function bth_cbt_save_review_status( $post_id ) {
         'correction',
     );
 
-    if ( ! in_array( $status, $allowed_statuses, true ) ) {
+    if (! in_array($status, $allowed_statuses, true)) {
         $status = 'pending';
     }
 
@@ -671,7 +697,6 @@ function bth_cbt_save_review_status( $post_id ) {
         '_bth_cbt_review_status',
         $status
     );
-
 }
 
 add_action(
@@ -683,11 +708,12 @@ add_action(
 /**
  * Add custom columns to the Question Bank.
  */
-function bth_cbt_question_bank_columns( $columns ) {
+function bth_cbt_question_bank_columns($columns)
+{
 
     $new_columns = array();
 
-    $new_columns['cb'] = isset( $columns['cb'] )
+    $new_columns['cb'] = isset($columns['cb'])
         ? $columns['cb']
         : '';
 
@@ -706,7 +732,6 @@ function bth_cbt_question_bank_columns( $columns ) {
     $new_columns['date'] = 'Date Added';
 
     return $new_columns;
-
 }
 
 add_filter(
@@ -718,9 +743,10 @@ add_filter(
 /**
  * Display custom Question Bank column values.
  */
-function bth_cbt_question_bank_column_content( $column, $post_id ) {
+function bth_cbt_question_bank_column_content($column, $post_id)
+{
 
-    switch ( $column ) {
+    switch ($column) {
 
         case 'bth_exam':
 
@@ -730,18 +756,16 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
                 true
             );
 
-            if ( $exam_id ) {
+            if ($exam_id) {
 
-                $exam = get_post( $exam_id );
+                $exam = get_post($exam_id);
 
-                if ( $exam ) {
-                    echo esc_html( $exam->post_title );
+                if ($exam) {
+                    echo esc_html($exam->post_title);
                 }
-
             } else {
 
                 echo '<span style="color:#999;">Not assigned</span>';
-
             }
 
             break;
@@ -755,18 +779,16 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
                 true
             );
 
-            if ( $subject_id ) {
+            if ($subject_id) {
 
-                $subject = get_post( $subject_id );
+                $subject = get_post($subject_id);
 
-                if ( $subject ) {
-                    echo esc_html( $subject->post_title );
+                if ($subject) {
+                    echo esc_html($subject->post_title);
                 }
-
             } else {
 
                 echo '<span style="color:#999;">Not assigned</span>';
-
             }
 
             break;
@@ -781,7 +803,7 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
             );
 
             echo $year
-                ? esc_html( $year )
+                ? esc_html($year)
                 : '<span style="color:#999;">Unknown</span>';
 
             break;
@@ -795,14 +817,12 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
                 true
             );
 
-            if ( $answer ) {
+            if ($answer) {
 
-                echo '<strong>' . esc_html( $answer ) . '</strong>';
-
+                echo '<strong>' . esc_html($answer) . '</strong>';
             } else {
 
                 echo '<span style="color:#d63638;">Not set</span>';
-
             }
 
             break;
@@ -816,11 +836,11 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
                 true
             );
 
-            if ( empty( $status ) ) {
+            if (empty($status)) {
                 $status = 'pending';
             }
 
-            switch ( $status ) {
+            switch ($status) {
 
                 case 'approved':
 
@@ -841,13 +861,10 @@ function bth_cbt_question_bank_column_content( $column, $post_id ) {
                     echo '<span style="color:#dba617;font-weight:600;">Pending Review</span>';
 
                     break;
-
             }
 
             break;
-
     }
-
 }
 
 add_action(
@@ -861,7 +878,8 @@ add_action(
 /**
  * Make Question Bank columns sortable.
  */
-function bth_cbt_question_bank_sortable_columns( $columns ) {
+function bth_cbt_question_bank_sortable_columns($columns)
+{
 
     $columns['bth_year'] = 'bth_year';
 
@@ -870,7 +888,6 @@ function bth_cbt_question_bank_sortable_columns( $columns ) {
     $columns['bth_subject'] = 'bth_subject';
 
     return $columns;
-
 }
 
 add_filter(
@@ -882,28 +899,29 @@ add_filter(
 /**
  * Add Examination, Subject, Year, and Review Status filters.
  */
-function bth_cbt_question_bank_filters() {
+function bth_cbt_question_bank_filters()
+{
 
     global $typenow;
 
-    if ( 'bth_question' !== $typenow ) {
+    if ('bth_question' !== $typenow) {
         return;
     }
 
-    $selected_exam = isset( $_GET['bth_filter_exam'] )
-        ? absint( $_GET['bth_filter_exam'] )
+    $selected_exam = isset($_GET['bth_filter_exam'])
+        ? absint($_GET['bth_filter_exam'])
         : 0;
 
-    $selected_subject = isset( $_GET['bth_filter_subject'] )
-        ? absint( $_GET['bth_filter_subject'] )
+    $selected_subject = isset($_GET['bth_filter_subject'])
+        ? absint($_GET['bth_filter_subject'])
         : 0;
 
-    $selected_year = isset( $_GET['bth_filter_year'] )
-        ? absint( $_GET['bth_filter_year'] )
+    $selected_year = isset($_GET['bth_filter_year'])
+        ? absint($_GET['bth_filter_year'])
         : 0;
 
-    $selected_status = isset( $_GET['bth_filter_status'] )
-        ? sanitize_text_field( wp_unslash( $_GET['bth_filter_status'] ) )
+    $selected_status = isset($_GET['bth_filter_status'])
+        ? sanitize_text_field(wp_unslash($_GET['bth_filter_status']))
         : '';
 
 
@@ -920,20 +938,19 @@ function bth_cbt_question_bank_filters() {
         )
     );
 
-    ?>
+?>
 
     <select name="bth_filter_exam">
 
         <option value="">All Examinations</option>
 
-        <?php foreach ( $examinations as $exam ) : ?>
+        <?php foreach ($examinations as $exam) : ?>
 
             <option
-                value="<?php echo esc_attr( $exam->ID ); ?>"
-                <?php selected( $selected_exam, $exam->ID ); ?>
-            >
+                value="<?php echo esc_attr($exam->ID); ?>"
+                <?php selected($selected_exam, $exam->ID); ?>>
 
-                <?php echo esc_html( $exam->post_title ); ?>
+                <?php echo esc_html($exam->post_title); ?>
 
             </option>
 
@@ -963,14 +980,13 @@ function bth_cbt_question_bank_filters() {
 
         <option value="">All Subjects</option>
 
-        <?php foreach ( $subjects as $subject ) : ?>
+        <?php foreach ($subjects as $subject) : ?>
 
             <option
-            value="<?php echo esc_attr( $subject->ID ); ?>"
-            <?php selected( $selected_subject, $subject->ID ); ?>
-        >
-            <?php echo esc_html( $subject->post_title ); ?>
-        </option>
+                value="<?php echo esc_attr($subject->ID); ?>"
+                <?php selected($selected_subject, $subject->ID); ?>>
+                <?php echo esc_html($subject->post_title); ?>
+            </option>
 
         <?php endforeach; ?>
 
@@ -985,7 +1001,7 @@ function bth_cbt_question_bank_filters() {
     $question_ids = get_posts(
         array(
             'post_type'      => 'bth_question',
-            'post_status'    => array( 'publish', 'draft', 'pending' ),
+            'post_status'    => array('publish', 'draft', 'pending'),
             'posts_per_page' => -1,
             'fields'         => 'ids',
         )
@@ -993,7 +1009,7 @@ function bth_cbt_question_bank_filters() {
 
     $years = array();
 
-    foreach ( $question_ids as $question_id ) {
+    foreach ($question_ids as $question_id) {
 
         $year = get_post_meta(
             $question_id,
@@ -1001,15 +1017,14 @@ function bth_cbt_question_bank_filters() {
             true
         );
 
-        if ( $year && is_numeric( $year ) ) {
-            $years[] = absint( $year );
+        if ($year && is_numeric($year)) {
+            $years[] = absint($year);
         }
-
     }
 
-    $years = array_unique( $years );
+    $years = array_unique($years);
 
-    rsort( $years );
+    rsort($years);
 
     ?>
 
@@ -1017,14 +1032,13 @@ function bth_cbt_question_bank_filters() {
 
         <option value="">All Years</option>
 
-        <?php foreach ( $years as $year ) : ?>
+        <?php foreach ($years as $year) : ?>
 
             <option
-                value="<?php echo esc_attr( $year ); ?>"
-                <?php selected( $selected_year, $year ); ?>
-            >
+                value="<?php echo esc_attr($year); ?>"
+                <?php selected($selected_year, $year); ?>>
 
-                <?php echo esc_html( $year ); ?>
+                <?php echo esc_html($year); ?>
 
             </option>
 
@@ -1046,28 +1060,25 @@ function bth_cbt_question_bank_filters() {
 
         <option
             value="pending"
-            <?php selected( $selected_status, 'pending' ); ?>
-        >
+            <?php selected($selected_status, 'pending'); ?>>
             Pending Review
         </option>
 
         <option
             value="approved"
-            <?php selected( $selected_status, 'approved' ); ?>
-        >
+            <?php selected($selected_status, 'approved'); ?>>
             Approved
         </option>
 
         <option
             value="correction"
-            <?php selected( $selected_status, 'correction' ); ?>
-        >
+            <?php selected($selected_status, 'correction'); ?>>
             Needs Correction
         </option>
 
     </select>
 
-    <?php
+<?php
 
 }
 
@@ -1080,19 +1091,20 @@ add_action(
 /**
  * Apply Question Bank filters.
  */
-function bth_cbt_question_bank_apply_filters( $query ) {
+function bth_cbt_question_bank_apply_filters($query)
+{
 
     if (
         ! is_admin() ||
         ! $query->is_main_query() ||
-        'bth_question' !== $query->get( 'post_type' )
+        'bth_question' !== $query->get('post_type')
     ) {
         return;
     }
 
-    $meta_query = $query->get( 'meta_query' );
+    $meta_query = $query->get('meta_query');
 
-    if ( ! is_array( $meta_query ) ) {
+    if (! is_array($meta_query)) {
         $meta_query = array();
     }
 
@@ -1100,7 +1112,7 @@ function bth_cbt_question_bank_apply_filters( $query ) {
     /**
      * Filter by examination.
      */
-    if ( ! empty( $_GET['bth_filter_exam'] ) ) {
+    if (! empty($_GET['bth_filter_exam'])) {
 
         $exam_id = absint(
             $_GET['bth_filter_exam']
@@ -1111,14 +1123,13 @@ function bth_cbt_question_bank_apply_filters( $query ) {
             'value'   => $exam_id,
             'compare' => '=',
         );
-
     }
 
 
     /**
      * Filter by subject.
      */
-    if ( ! empty( $_GET['bth_filter_subject'] ) ) {
+    if (! empty($_GET['bth_filter_subject'])) {
 
         $subject_id = absint(
             $_GET['bth_filter_subject']
@@ -1129,14 +1140,13 @@ function bth_cbt_question_bank_apply_filters( $query ) {
             'value'   => $subject_id,
             'compare' => '=',
         );
-
     }
 
 
     /**
      * Filter by examination year.
      */
-    if ( ! empty( $_GET['bth_filter_year'] ) ) {
+    if (! empty($_GET['bth_filter_year'])) {
 
         $year = absint(
             $_GET['bth_filter_year']
@@ -1147,17 +1157,16 @@ function bth_cbt_question_bank_apply_filters( $query ) {
             'value'   => $year,
             'compare' => '=',
         );
-
     }
 
 
     /**
      * Filter by Question Review Status.
      */
-    if ( isset( $_GET['bth_filter_status'] ) ) {
+    if (isset($_GET['bth_filter_status'])) {
 
         $status = sanitize_text_field(
-            wp_unslash( $_GET['bth_filter_status'] )
+            wp_unslash($_GET['bth_filter_status'])
         );
 
         $allowed_statuses = array(
@@ -1166,9 +1175,9 @@ function bth_cbt_question_bank_apply_filters( $query ) {
             'correction',
         );
 
-        if ( in_array( $status, $allowed_statuses, true ) ) {
+        if (in_array($status, $allowed_statuses, true)) {
 
-            if ( 'pending' === $status ) {
+            if ('pending' === $status) {
 
                 /*
                  * Pending includes questions without
@@ -1188,7 +1197,6 @@ function bth_cbt_question_bank_apply_filters( $query ) {
                         'compare' => 'NOT EXISTS',
                     ),
                 );
-
             } else {
 
                 $meta_query[] = array(
@@ -1196,26 +1204,21 @@ function bth_cbt_question_bank_apply_filters( $query ) {
                     'value'   => $status,
                     'compare' => '=',
                 );
-
             }
-
         }
-
     }
 
 
     /**
      * Apply all filters together.
      */
-    if ( ! empty( $meta_query ) ) {
+    if (! empty($meta_query)) {
 
         $query->set(
             'meta_query',
             $meta_query
         );
-
     }
-
 }
 
 add_action(

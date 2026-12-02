@@ -1,7 +1,6 @@
-
 <?php
 
-if ( ! defined( 'ABSPATH' ) ) {
+if (! defined('ABSPATH')) {
     exit;
 }
 
@@ -11,24 +10,23 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Shortcode:
  * [bth_cbt_subscription_plans]
  */
-function bth_cbt_subscription_plans_shortcode() {
+function bth_cbt_subscription_plans_shortcode()
+{
 
     $plans = bth_cbt_get_subscription_plans();
 
-    if ( empty( $plans ) || ! is_array( $plans ) ) {
+    if (empty($plans) || ! is_array($plans)) {
 
         return '<div class="bth-cbt-subscription-wrapper">
             <p>No subscription plans are currently available.</p>
         </div>';
-
     }
 
     ob_start();
 
-    ?>
+?>
 
     <style>
-
         /* ==========================================
            BTH CBT SUBSCRIPTION PAGE
            Brand Colours:
@@ -63,8 +61,7 @@ function bth_cbt_subscription_plans_shortcode() {
         }
 
 
-        .bth-cbt-subscription-header
-        .bth-cbt-subtitle {
+        .bth-cbt-subscription-header .bth-cbt-subtitle {
 
             display: inline-block;
 
@@ -121,10 +118,8 @@ function bth_cbt_subscription_plans_shortcode() {
             display: grid;
 
             grid-template-columns:
-                repeat(
-                    auto-fit,
-                    minmax(240px, 1fr)
-                );
+                repeat(auto-fit,
+                    minmax(240px, 1fr));
 
             gap: 25px;
 
@@ -265,8 +260,7 @@ function bth_cbt_subscription_plans_shortcode() {
         }
 
 
-        .bth-cbt-featured
-        .bth-cbt-plan-price {
+        .bth-cbt-featured .bth-cbt-plan-price {
 
             color: #F97316;
 
@@ -358,8 +352,7 @@ function bth_cbt_subscription_plans_shortcode() {
         }
 
 
-        .bth-cbt-featured
-        .bth-cbt-plan-benefits li::before {
+        .bth-cbt-featured .bth-cbt-plan-benefits li::before {
 
             background: #FFF0E5;
             color: #F97316;
@@ -422,8 +415,7 @@ function bth_cbt_subscription_plans_shortcode() {
 
         /* FEATURED BUTTON */
 
-        .bth-cbt-featured
-        .bth-cbt-subscribe-button {
+        .bth-cbt-featured .bth-cbt-subscribe-button {
 
             background: #F97316;
             border-color: #F97316;
@@ -431,8 +423,7 @@ function bth_cbt_subscription_plans_shortcode() {
         }
 
 
-        .bth-cbt-featured
-        .bth-cbt-subscribe-button:hover {
+        .bth-cbt-featured .bth-cbt-subscribe-button:hover {
 
             background: #EA580C;
             border-color: #EA580C;
@@ -636,7 +627,6 @@ function bth_cbt_subscription_plans_shortcode() {
 
 
         }
-
     </style>
 
 
@@ -675,27 +665,27 @@ function bth_cbt_subscription_plans_shortcode() {
         <div class="bth-cbt-plans-grid">
 
 
-            <?php foreach ( $plans as $plan_key => $plan ) : ?>
+            <?php foreach ($plans as $plan_key => $plan) : ?>
 
 
                 <?php
 
-                if ( empty( $plan['enabled'] ) ) {
+                if (empty($plan['enabled'])) {
                     continue;
                 }
 
 
-                $plan_name = isset( $plan['name'] )
+                $plan_name = isset($plan['name'])
                     ? $plan['name']
                     : 'Subscription Plan';
 
 
-                $plan_duration = isset( $plan['duration'] )
-                    ? absint( $plan['duration'] )
+                $plan_duration = isset($plan['duration'])
+                    ? absint($plan['duration'])
                     : 0;
 
 
-                $plan_price = isset( $plan['price'] )
+                $plan_price = isset($plan['price'])
                     ? (float) $plan['price']
                     : 0;
 
@@ -706,14 +696,13 @@ function bth_cbt_subscription_plans_shortcode() {
                 ) {
 
                     continue;
-
                 }
 
 
                 /*
                  * Highlight the 90-day plan.
                  */
-                $is_featured = ( 90 === $plan_duration );
+                $is_featured = (90 === $plan_duration);
 
 
                 ?>
@@ -721,14 +710,14 @@ function bth_cbt_subscription_plans_shortcode() {
 
                 <div class="bth-cbt-plan-card <?php
 
-                    echo $is_featured
-                        ? 'bth-cbt-featured'
-                        : '';
+                                                echo $is_featured
+                                                    ? 'bth-cbt-featured'
+                                                    : '';
 
-                ?>">
+                                                ?>">
 
 
-                    <?php if ( $is_featured ) : ?>
+                    <?php if ($is_featured) : ?>
 
 
                         <span class="bth-cbt-featured-badge">
@@ -743,14 +732,14 @@ function bth_cbt_subscription_plans_shortcode() {
 
                     <h3>
 
-                        <?php echo esc_html( $plan_name ); ?>
+                        <?php echo esc_html($plan_name); ?>
 
                     </h3>
 
 
                     <p class="bth-cbt-plan-duration">
 
-                        <?php echo esc_html( $plan_duration ); ?>
+                        <?php echo esc_html($plan_duration); ?>
 
                         <?php
 
@@ -768,18 +757,18 @@ function bth_cbt_subscription_plans_shortcode() {
                     <p class="bth-cbt-plan-price">
 
                         ₦<?php echo esc_html(
-                            number_format(
-                                $plan_price,
-                                2
-                            )
-                        ); ?>
+                                number_format(
+                                    $plan_price,
+                                    2
+                                )
+                            ); ?>
 
                     </p>
 
 
                     <div class="bth-cbt-plan-price-period">
 
-                        <?php echo esc_html( $plan_duration ); ?>
+                        <?php echo esc_html($plan_duration); ?>
 
                         days of access
 
@@ -823,14 +812,14 @@ function bth_cbt_subscription_plans_shortcode() {
                     </ul>
 
 
-                    <?php if ( is_user_logged_in() ) : ?>
+                    <?php if (is_user_logged_in()) : ?>
 
 
                         <form method="post"
 
                             action="<?php echo esc_url(
-                                admin_url( 'admin-post.php' )
-                            ); ?>">
+                                        admin_url('admin-post.php')
+                                    ); ?>">
 
 
                             <input
@@ -839,9 +828,7 @@ function bth_cbt_subscription_plans_shortcode() {
 
                                 name="action"
 
-                                value="bth_cbt_start_subscription_payment"
-
-                            >
+                                value="bth_cbt_start_subscription_payment">
 
 
                             <input
@@ -851,10 +838,8 @@ function bth_cbt_subscription_plans_shortcode() {
                                 name="plan_key"
 
                                 value="<?php echo esc_attr(
-                                    (string) $plan_key
-                                ); ?>"
-
-                            >
+                                            (string) $plan_key
+                                        ); ?>">
 
 
                             <?php
@@ -870,9 +855,7 @@ function bth_cbt_subscription_plans_shortcode() {
 
                                 type="submit"
 
-                                class="bth-cbt-subscribe-button"
-
-                            >
+                                class="bth-cbt-subscribe-button">
 
                                 Subscribe Now →
 
@@ -890,10 +873,8 @@ function bth_cbt_subscription_plans_shortcode() {
                             class="bth-cbt-login-button"
 
                             href="<?php echo esc_url(
-                                wp_login_url( get_permalink() )
-                            ); ?>"
-
-                        >
+                                        wp_login_url(get_permalink())
+                                    ); ?>">
 
                             Login to Subscribe
 
@@ -938,11 +919,10 @@ function bth_cbt_subscription_plans_shortcode() {
     </div>
 
 
-    <?php
+<?php
 
 
     return ob_get_clean();
-
 }
 
 
@@ -958,15 +938,15 @@ add_shortcode(
 /**
  * Start subscription payment.
  */
-function bth_cbt_start_subscription_payment() {
+function bth_cbt_start_subscription_payment()
+{
 
 
-    if ( ! is_user_logged_in() ) {
+    if (! is_user_logged_in()) {
 
         wp_die(
             'Please log in to subscribe.'
         );
-
     }
 
 
@@ -980,25 +960,24 @@ function bth_cbt_start_subscription_payment() {
     $user_id = get_current_user_id();
 
 
-    $user = get_userdata( $user_id );
+    $user = get_userdata($user_id);
 
 
-    if ( ! $user ) {
+    if (! $user) {
 
         wp_die(
             'Student account not found.'
         );
-
     }
 
 
     /*
      * Accept numeric plan keys including 0.
      */
-    $plan_key = isset( $_POST['plan_key'] )
+    $plan_key = isset($_POST['plan_key'])
 
         ? sanitize_text_field(
-            wp_unslash( $_POST['plan_key'] )
+            wp_unslash($_POST['plan_key'])
         )
 
         : '';
@@ -1011,7 +990,7 @@ function bth_cbt_start_subscription_payment() {
 
         '' === $plan_key
 
-        || ! is_array( $plans )
+        || ! is_array($plans)
 
         || ! array_key_exists(
             $plan_key,
@@ -1026,15 +1005,13 @@ function bth_cbt_start_subscription_payment() {
             'Invalid subscription plan selected.'
 
         );
-
-
     }
 
 
-    $plan = $plans[ $plan_key ];
+    $plan = $plans[$plan_key];
 
 
-    if ( empty( $plan['enabled'] ) ) {
+    if (empty($plan['enabled'])) {
 
 
         wp_die(
@@ -1042,8 +1019,6 @@ function bth_cbt_start_subscription_payment() {
             'This subscription plan is currently unavailable.'
 
         );
-
-
     }
 
 
@@ -1078,8 +1053,6 @@ function bth_cbt_start_subscription_payment() {
             'Invalid subscription plan configuration.'
 
         );
-
-
     }
 
 
@@ -1108,7 +1081,7 @@ function bth_cbt_start_subscription_payment() {
 
         ),
 
-        admin_url( 'admin-post.php' )
+        admin_url('admin-post.php')
 
     );
 
@@ -1158,6 +1131,34 @@ function bth_cbt_start_subscription_payment() {
 
 
     /*
+     * Save transaction context locally before leaving for Paystack.
+     * The callback can then identify the student and plan even if
+     * Paystack does not return custom metadata in its verification data.
+     */
+    $pending_subscription_id = bth_cbt_create_subscription_record(
+        array(
+            'user_id'          => $user_id,
+            'plan_name'        => $plan_name,
+            'plan_duration'    => $plan_duration,
+            'amount'           => $plan_price,
+            'currency'         => 'NGN',
+            'status'           => 'pending',
+            'payment_provider' => 'paystack',
+            'payment_reference' => $reference,
+        )
+    );
+
+    if (
+        is_wp_error($pending_subscription_id)
+        || ! $pending_subscription_id
+    ) {
+        wp_die(
+            'We could not save your subscription checkout. Please try again.'
+        );
+    }
+
+
+    /*
      * Initialize Paystack transaction.
      */
     $response = bth_cbt_paystack_initialize_transaction(
@@ -1175,8 +1176,7 @@ function bth_cbt_start_subscription_payment() {
     );
 
 
-    if ( is_wp_error( $response ) ) {
-
+    if (is_wp_error($response)) {
 
         wp_die(
 
@@ -1187,8 +1187,6 @@ function bth_cbt_start_subscription_payment() {
             )
 
         );
-
-
     }
 
 
@@ -1196,21 +1194,12 @@ function bth_cbt_start_subscription_payment() {
      * Confirm authorization URL.
      */
     if (
-
-        empty(
-            $response['data']['authorization_url']
-        )
-
+        empty($response['data']['authorization_url'])
     ) {
 
-
         wp_die(
-
             'Paystack did not return a checkout URL.'
-
         );
-
-
     }
 
 
@@ -1218,18 +1207,13 @@ function bth_cbt_start_subscription_payment() {
      * Redirect to Paystack checkout.
      */
     wp_redirect(
-
         esc_url_raw(
-
             $response['data']['authorization_url']
-
         )
-
     );
 
 
     exit;
-
 }
 
 

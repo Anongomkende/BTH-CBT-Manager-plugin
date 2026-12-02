@@ -41,6 +41,7 @@ require_once BTH_CBT_PATH . 'includes/payment-verification.php';
 require_once BTH_CBT_PATH . 'includes/subscription-status.php';
 require_once BTH_CBT_PATH . 'includes/subscription-access.php';
 require_once BTH_CBT_PATH . 'includes/student-auth.php';
+require_once BTH_CBT_PATH . 'includes/student-study.php';
 require_once BTH_CBT_PATH . 'includes/student-account-bar.php';
 require_once BTH_CBT_PATH . 'includes/student-examination.php';
 require_once BTH_CBT_PATH . 'includes/question-import-handler.php';

@@ -293,6 +293,59 @@ function bth_cbt_get_subscription_by_reference( $reference ) {
 
 
 /**
+ * Update a pending subscription using its Paystack reference.
+ *
+ * @param string $reference Transaction reference.
+ * @param array  $data      Fields to update.
+ * @return int|false Number of rows updated, or false on database error.
+ */
+function bth_cbt_update_pending_subscription_by_reference(
+    $reference,
+    $data
+) {
+
+    global $wpdb;
+
+    $allowed_fields = array(
+        'status',
+        'start_date',
+        'expiry_date',
+        'grace_expiry_date',
+        'updated_at',
+    );
+
+    $update_data = array_intersect_key(
+        $data,
+        array_flip( $allowed_fields )
+    );
+
+    if ( empty( $update_data ) ) {
+        return false;
+    }
+
+    $formats = array();
+
+    foreach ( $update_data as $value ) {
+        $formats[] = is_int( $value ) ? '%d' : '%s';
+    }
+
+    return $wpdb->update(
+        bth_cbt_get_subscriptions_table(),
+        $update_data,
+        array(
+            'payment_reference' => sanitize_text_field( $reference ),
+            'status'            => 'pending',
+        ),
+        $formats,
+        array(
+            '%s',
+            '%s',
+        )
+    );
+}
+
+
+/**
  * Get the latest subscription for a student.
  */
 function bth_cbt_get_student_latest_subscription( $user_id ) {

@@ -87,11 +87,26 @@ function bth_cbt_handle_paystack_callback() {
         $reference
     );
 
-    if ( $existing_subscription ) {
+    if (
+        $existing_subscription
+        && 'active' === $existing_subscription->status
+    ) {
 
         bth_cbt_payment_result_page(
             'Subscription Already Activated',
             'This payment has already been processed. Your subscription record exists.'
+        );
+
+    }
+
+    if (
+        $existing_subscription
+        && 'pending' !== $existing_subscription->status
+    ) {
+
+        bth_cbt_payment_result_page(
+            'Payment Already Processed',
+            'This payment reference has already been used. Please contact support if your subscription is not active.'
         );
 
     }
@@ -182,19 +197,115 @@ function bth_cbt_handle_paystack_callback() {
         $metadata = array();
     }
 
-    $user_id = isset( $metadata['user_id'] )
-        ? absint( $metadata['user_id'] )
-        : 0;
+    $user_id       = 0;
+    $plan_key      = '';
+    $plan_name     = '';
+    $plan_duration = 0;
+    $plan_price    = 0;
 
-    $plan_key = isset( $metadata['plan_key'] )
-        ? sanitize_text_field( $metadata['plan_key'] )
-        : '';
+    /*
+     * Prefer the transaction record saved locally before checkout.
+     */
+    if ( $existing_subscription ) {
 
-    if ( ! $user_id || empty( $plan_key ) ) {
+        $user_id       = absint( $existing_subscription->user_id );
+        $plan_name     = sanitize_text_field(
+            $existing_subscription->plan_name
+        );
+        $plan_duration = absint(
+            $existing_subscription->plan_duration
+        );
+        $plan_price    = (float) $existing_subscription->amount;
+
+    } else {
+
+        /*
+         * Compatibility path for transactions started before local
+         * pending records were created.
+         */
+        $user_id = isset( $metadata['user_id'] )
+            ? absint( $metadata['user_id'] )
+            : 0;
+
+        $plan_key = isset( $metadata['plan_key'] )
+            ? sanitize_text_field( $metadata['plan_key'] )
+            : '';
+
+        $plans = bth_cbt_get_subscription_plans();
+
+        if (
+            $user_id
+            && '' !== $plan_key
+            && isset( $plans[ $plan_key ] )
+        ) {
+            $plan_name = sanitize_text_field(
+                $plans[ $plan_key ]['name']
+            );
+            $plan_duration = absint(
+                $plans[ $plan_key ]['duration']
+            );
+            $plan_price = (float) $plans[ $plan_key ]['price'];
+        }
+
+        /*
+         * Older transactions may not include custom metadata. Recover
+         * only when verified email and amount identify one account and
+         * exactly one configured plan.
+         */
+        if ( ! $user_id || '' === $plan_name || ! $plan_duration ) {
+
+            $customer_email = isset( $transaction['customer']['email'] )
+                ? sanitize_email( $transaction['customer']['email'] )
+                : '';
+
+            $customer = $customer_email
+                ? get_user_by( 'email', $customer_email )
+                : false;
+
+            $matching_plans = array();
+            $paid_amount    = isset( $transaction['amount'] )
+                ? (int) $transaction['amount']
+                : 0;
+
+            foreach ( $plans as $candidate_key => $candidate_plan ) {
+
+                if ( empty( $candidate_plan['enabled'] ) ) {
+                    continue;
+                }
+
+                $candidate_amount = bth_cbt_paystack_convert_to_kobo(
+                    $candidate_plan['price']
+                );
+
+                if ( $paid_amount === $candidate_amount ) {
+                    $matching_plans[ $candidate_key ] = $candidate_plan;
+                }
+            }
+
+            if ( $customer && 1 === count( $matching_plans ) ) {
+
+                $user_id = absint( $customer->ID );
+                $plan    = reset( $matching_plans );
+
+                $plan_name = sanitize_text_field( $plan['name'] );
+                $plan_duration = absint( $plan['duration'] );
+                $plan_price = (float) $plan['price'];
+            }
+        }
+
+    }
+
+    if (
+        ! $user_id
+        || '' === $plan_name
+        || $plan_duration < 1
+        || $plan_price <= 0
+    ) {
 
         bth_cbt_payment_result_page(
             'Transaction Information Missing',
-            'We could not identify the student or subscription plan associated with this transaction.'
+            'We verified this payment but could not safely match it to one student and subscription plan. Contact support with Paystack reference: '
+                . $reference
         );
 
     }
@@ -212,35 +323,6 @@ function bth_cbt_handle_paystack_callback() {
         );
 
     }
-
-    /*
-     * Retrieve the plan from the server-side settings.
-     */
-    $plans = bth_cbt_get_subscription_plans();
-
-    if (
-        ! isset( $plans[ $plan_key ] )
-        || empty( $plans[ $plan_key ]['enabled'] )
-    ) {
-
-        bth_cbt_payment_result_page(
-            'Subscription Plan Invalid',
-            'The subscription plan associated with this payment is no longer available.'
-        );
-
-    }
-
-    $plan = $plans[ $plan_key ];
-
-    $plan_name = sanitize_text_field(
-        $plan['name']
-    );
-
-    $plan_duration = absint(
-        $plan['duration']
-    );
-
-    $plan_price = (float) $plan['price'];
 
     /*
      * Verify the actual amount paid.
@@ -312,23 +394,57 @@ function bth_cbt_handle_paystack_callback() {
     /*
      * Create subscription record.
      */
-    $subscription_data = array(
-        'user_id'            => $user_id,
-        'plan_name'          => $plan_name,
-        'plan_duration'      => $plan_duration,
-        'amount'              => $plan_price,
-        'currency'            => 'NGN',
-        'status'              => 'active',
-        'start_date'          => $start_date,
-        'expiry_date'         => $expiry_date,
-        'grace_expiry_date'   => $grace_expiry_date,
-        'payment_provider'    => 'paystack',
-        'payment_reference'   => $reference,
-    );
+    if ( $existing_subscription ) {
 
-    $subscription_id = bth_cbt_create_subscription_record(
-        $subscription_data
-    );
+        $updated = bth_cbt_update_pending_subscription_by_reference(
+            $reference,
+            array(
+                'status'            => 'active',
+                'start_date'        => $start_date,
+                'expiry_date'       => $expiry_date,
+                'grace_expiry_date' => $grace_expiry_date,
+                'updated_at'        => current_time( 'mysql' ),
+            )
+        );
+
+        $subscription_id = ( false !== $updated && $updated > 0 )
+            ? (int) $existing_subscription->id
+            : 0;
+
+        if ( ! $subscription_id ) {
+            $latest_subscription = bth_cbt_get_subscription_by_reference(
+                $reference
+            );
+
+            if (
+                $latest_subscription
+                && 'active' === $latest_subscription->status
+            ) {
+                $subscription_id = (int) $latest_subscription->id;
+            }
+        }
+
+    } else {
+
+        $subscription_data = array(
+            'user_id'          => $user_id,
+            'plan_name'        => $plan_name,
+            'plan_duration'    => $plan_duration,
+            'amount'           => $plan_price,
+            'currency'         => 'NGN',
+            'status'           => 'active',
+            'start_date'       => $start_date,
+            'expiry_date'      => $expiry_date,
+            'grace_expiry_date'=> $grace_expiry_date,
+            'payment_provider' => 'paystack',
+            'payment_reference'=> $reference,
+        );
+
+        $subscription_id = bth_cbt_create_subscription_record(
+            $subscription_data
+        );
+
+    }
 
     if ( is_wp_error( $subscription_id ) || ! $subscription_id ) {
 
