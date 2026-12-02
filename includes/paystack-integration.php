@@ -9,7 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * BTH CBT Paystack Integration
  *
  * Handles secure communication with Paystack.
- * Secret keys should be defined in wp-config.php.
+ *
+ * The secret key may be provided in two ways, in order of precedence:
+ *   1. The BTH_CBT_PAYSTACK_SECRET_KEY constant in wp-config.php.
+ *   2. The bth_cbt_paystack_secret_key option (set via BTH CBT > Paystack).
  */
 
 
@@ -18,21 +21,38 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function bth_cbt_paystack_is_configured() {
 
-    return defined( 'BTH_CBT_PAYSTACK_SECRET_KEY' )
-        && ! empty( BTH_CBT_PAYSTACK_SECRET_KEY );
+    if ( defined( 'BTH_CBT_PAYSTACK_SECRET_KEY' )
+        && ! empty( BTH_CBT_PAYSTACK_SECRET_KEY )
+    ) {
+        return true;
+    }
+
+    $option = get_option( 'bth_cbt_paystack_secret_key', '' );
+
+    return ! empty( $option );
 }
 
 
 /**
  * Get the Paystack secret key.
+ *
+ * Constant takes precedence over the stored option.
  */
 function bth_cbt_paystack_get_secret_key() {
 
-    if ( ! bth_cbt_paystack_is_configured() ) {
-        return '';
+    if ( defined( 'BTH_CBT_PAYSTACK_SECRET_KEY' )
+        && ! empty( BTH_CBT_PAYSTACK_SECRET_KEY )
+    ) {
+        return BTH_CBT_PAYSTACK_SECRET_KEY;
     }
 
-    return BTH_CBT_PAYSTACK_SECRET_KEY;
+    $option = get_option( 'bth_cbt_paystack_secret_key', '' );
+
+    if ( ! empty( $option ) ) {
+        return $option;
+    }
+
+    return '';
 }
 
 
@@ -338,7 +358,11 @@ function bth_cbt_paystack_test_page() {
 
                 echo '<div class="notice notice-warning">';
                 echo '<p><strong>Paystack Not Configured!</strong> ';
-                echo 'Please check your wp-config.php configuration.</p>';
+                echo 'Please enter your secret key under ';
+                echo '<a href="' . esc_url(
+                    admin_url( 'admin.php?page=bth-cbt-paystack-settings' )
+                ) . '">BTH CBT &rarr; Paystack</a>.';
+                echo '</p>';
                 echo '</div>';
 
             } elseif ( 'invalid_key' === $result ) {

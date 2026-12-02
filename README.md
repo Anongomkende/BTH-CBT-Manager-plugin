@@ -92,7 +92,13 @@ Available slug keys: `home`, `login`, `signup`, `subscribe`, `account`, `exam`, 
 
 ## Subscriptions
 
-Subscription plans and the grace period are stored as WordPress options and managed under **BTH CBT → Subscriptions**. Payments are processed through Paystack; the callback re-verifies each transaction (amount, email, currency) before activating a subscription.
+Subscription plans and the grace period are stored as WordPress options and managed under **BTH CBT &rarr; Subscriptions**. Payments are processed through Paystack; the callback re-verifies each transaction (amount, email, currency) before activating a subscription.
+
+### Configuring Paystack
+
+Go to **BTH CBT &rarr; Paystack** and paste your Paystack secret key (`sk_test_...` for testing, `sk_live_...` for live). The key is stored in the WordPress database.
+
+The plugin also honours the `BTH_CBT_PAYSTACK_SECRET_KEY` constant in `wp-config.php` &mdash; if present, it takes precedence over the saved setting. Verify the connection from **BTH CBT &rarr; Paystack Test**.
 
 ## Project structure
 
@@ -114,6 +120,7 @@ bth-cbt-manager/
 │   ├── subscription-database.php
 │   ├── subscriber-management.php
 │   ├── paystack-integration.php
+│   ├── paystack-settings.php
 │   ├── subscription-checkout.php
 │   ├── payment-verification.php
 │   ├── subscription-status.php

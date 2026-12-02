@@ -35,6 +35,7 @@ require_once BTH_CBT_PATH . 'includes/subscription-management.php';
 require_once BTH_CBT_PATH . 'includes/subscription-database.php';
 require_once BTH_CBT_PATH . 'includes/subscriber-management.php';
 require_once BTH_CBT_PATH . 'includes/paystack-integration.php';
+require_once BTH_CBT_PATH . 'includes/paystack-settings.php';
 require_once BTH_CBT_PATH . 'includes/subscription-checkout.php';
 require_once BTH_CBT_PATH . 'includes/payment-verification.php';
 require_once BTH_CBT_PATH . 'includes/subscription-status.php';
